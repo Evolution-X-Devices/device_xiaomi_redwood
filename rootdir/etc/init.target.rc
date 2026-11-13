@@ -120,6 +120,9 @@ on post-fs-data
     mkdir /mnt/vendor/persist/goodix 0770 system system
 
 on early-boot
+    # WLAN enable delay, must be set before wpss_boot (init.vendor.wlan.rc)
+    write /sys/kernel/icnss/wlan_en_delay 1000
+
     # Enable WLAN cold boot calibration
     write /sys/devices/platform/soc/b0000000.qcom,cnss-qca6490/fs_ready 1
 
@@ -144,6 +147,10 @@ on boot
     chown system /sys/devices/system/cpu/hyp_core_ctl/hcc_min_freq
 
     write /sys/block/sda/queue/wbt_lat_usec 75000
+
+    # DC dimming
+    chown system system /sys/devices/platform/soc/soc:qcom,dsi-display-primary/dimlayer_exposure
+    chmod 0664 /sys/devices/platform/soc/soc:qcom,dsi-display-primary/dimlayer_exposure
 
 on property:sys.boot_completed=1
     # Enable PowerHAL hint processing
