@@ -1,9 +1,9 @@
 [
   {
     "remote"     : "github-non-los",
-    "repository" : "thepriyanshujangid/device_xiaomi_redwood-kernel",
-    "target_path": "device/xiaomi/redwood-kernel",
-    "branch"     : "Scarlet"
+    "repository" : "Suvkernel/device_xiaomi_redwood-kernel-6.18",
+    "target_path": "device/xiaomi/redwood-kernel-6.18",
+    "branch"     : "main"
   },
   {
     "repository" : "vendor_xiaomi_redwood",
