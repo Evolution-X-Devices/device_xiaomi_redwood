@@ -33,20 +33,9 @@
 on early-init
     write /proc/sys/kernel/firmware_config/force_sysfs_fallback 1
 
-on init
-    # Update scheduler tunables
-    write /dev/cpuctl/foreground/cpu.uclamp.sched_boost_no_override 1
-    write /dev/cpuctl/top-app/cpu.uclamp.sched_boost_no_override 1
-    write /dev/cpuctl/background/cpu.uclamp.colocate 0
-    write /dev/cpuctl/foreground/cpu.uclamp.colocate 0
-    write /dev/cpuctl/top-app/cpu.uclamp.colocate 1
-
 on early-boot
     # Allow subsystem (modem etc) debugging
     write /sys/kernel/boot_adsp/boot 1
-    write /sys/kernel/boot_cdsp/boot 1
-    write /sys/kernel/boot_slpi/boot 1
-    write /sys/devices/virtual/cvp/cvp/boot 1
 
 on boot
     # Set the io-scheduler to bfq on all mq support devices
@@ -74,7 +63,16 @@ service kernel-post-boot /vendor/bin/sh /vendor/bin/init.kernel.post_boot-yupik.
 
 on property:sys.boot_completed=1
     write /proc/sys/vm/page-cluster 0
-    write /proc/sys/vm/kswapd_threads 1
+    # rcupdate.rcu_expedited=1 speeds up the boot, but left on every
+    # synchronize_rcu() IPIs all CPUs awake, idle ones included
+    write /sys/kernel/rcu_expedited 0
+    # EAS puts latency sensitive tasks on idle CPUs instead of packing them
+    # with others, so the foreground app gets a core right away
+    write /dev/cpuctl/top-app/cpu.uclamp.latency_sensitive 1
+    # Background work never needs more than half of a CPU's top frequency;
+    # left unclamped it ran the cores up with nobody using the phone
+    write /dev/cpuctl/background/cpu.uclamp.max 50
+    write /dev/cpuctl/system-background/cpu.uclamp.max 50
 
     start kernel-post-boot
 

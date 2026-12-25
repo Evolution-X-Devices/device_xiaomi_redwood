@@ -5,7 +5,7 @@
 #
 
 DEVICE_PATH := device/xiaomi/redwood
-KERNEL_PATH := device/xiaomi/redwood-kernel
+KERNEL_PATH := device/xiaomi/redwood-kernel-6.18
 
 BOARD_VENDOR := xiaomi
 
@@ -98,21 +98,30 @@ TARGET_KERNEL_ADDITIONAL_FLAGS := TARGET_PRODUCT=$(PRODUCT_DEVICE)
 TARGET_KERNEL_CLANG_VERSION := r563880c
 TARGET_KERNEL_CLANG_PATH := $(abspath .)/prebuilts/clang/host/linux-x86/clang-$(TARGET_KERNEL_CLANG_VERSION)
 
-BOARD_KERNEL_CMDLINE += androidboot.console=ttyMSM0
+# The kernel's own bootargs (yupik.dtsi) already have swiotlb=0,
+# loop.max_part=7 and pcie_ports=compat, and the debug UART console is off
 BOARD_KERNEL_CMDLINE += androidboot.hardware=qcom
 BOARD_KERNEL_CMDLINE += androidboot.memcg=1
 BOARD_KERNEL_CMDLINE += androidboot.usbcontroller=a600000.dwc3
 BOARD_KERNEL_CMDLINE += cgroup.memory=nokmem,nosocket
-BOARD_KERNEL_CMDLINE += console=ttyMSM0,115200n8
-BOARD_KERNEL_CMDLINE += loop.max_part=7
 BOARD_KERNEL_CMDLINE += msm_rtb.filter=0x237
 BOARD_KERNEL_CMDLINE += service_locator.enable=1
-BOARD_KERNEL_CMDLINE += swiotlb=noforce
-BOARD_KERNEL_CMDLINE += pcie_ports=compat
 BOARD_KERNEL_CMDLINE += iptable_raw.raw_before_defrag=1
 BOARD_KERNEL_CMDLINE += ip6table_raw.raw_before_defrag=1
-BOARD_KERNEL_CMDLINE += kpti=off
 BOARD_KERNEL_CMDLINE += androidboot.init_fatal_reboot_target=recovery
+# The kernel turns unused clocks and power domains off before the display
+# driver takes over the bootloader's splash, which kills the panel
+BOARD_KERNEL_CMDLINE += clk_ignore_unused pd_ignore_unused
+BOARD_KERNEL_CMDLINE += binder.impl=rust
+BOARD_KERNEL_CMDLINE += iommu.strict=1
+# Give deferred probes 30 s after the last driver registers, then sync the
+# suppliers whose consumers never get a driver here (the unused eMMC host
+# 7c4000.sdhci, the FM radio). Otherwise the interconnects keep their
+# boot-time votes and the SoC never reaches AOSS, CX or DDR sleep.
+BOARD_KERNEL_CMDLINE += deferred_probe_timeout=30 fw_devlink.sync_state=timeout
+# 6.18 checks netlink messages against allowxperm rules the older vendor
+# policy doesn't have; fall back to nlmsg_read/nlmsg_write for those
+BOARD_KERNEL_CMDLINE += redwood.nlmsg_legacy
 
 # Kernel Pre-compiled
 TARGET_NO_KERNEL_OVERRIDE := true
@@ -120,6 +129,12 @@ TARGET_KERNEL_SOURCE := $(KERNEL_PATH)/kernel-headers
 BOARD_PREBUILT_DTBOIMAGE := $(KERNEL_PATH)/dtbo.img
 BOARD_PREBUILT_DTBIMAGE_DIR := $(KERNEL_PATH)/dtb
 BOARD_MKBOOTIMG_ARGS += --dtb $(BOARD_PREBUILT_DTBIMAGE_DIR)/01_dtbdump_Qualcomm_Technologies,_Inc._Yupik_SoC.dtb
+
+# Kernel - Modules: all of them go in the vendor ramdisk, loaded by first
+# stage init in the prebuilt's order (its modules are already stripped).
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(wildcard $(KERNEL_PATH)/vendor_ramdisk/*.ko)
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(strip $(shell cat $(KERNEL_PATH)/vendor_ramdisk/modules.load))
+BOARD_DO_NOT_STRIP_VENDOR_RAMDISK_MODULES := true
 
 # Partitions
 BOARD_FLASH_BLOCK_SIZE := 262144 # (BOARD_KERNEL_PAGESIZE * 64)
