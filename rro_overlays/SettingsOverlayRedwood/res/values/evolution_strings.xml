@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ROM maintainer name -->
+    <string name="build_maintainer_summary">𝙿𝚁𝙸𝚈𝙰𝙽𝚂𝙷𝚄</string>
+
+    <string name="build_maintainer_donate_url" translatable="false">https://paypal.me/thepriyanshujangid</string>
+</resources>
