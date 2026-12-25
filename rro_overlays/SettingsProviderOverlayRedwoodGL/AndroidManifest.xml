@@ -6,6 +6,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.android.settingsproviders.redwoodgl">
 
+    <application android:hasCode="false" />
+
     <overlay
         android:isStatic="true"
         android:priority="850"

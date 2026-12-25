@@ -40,7 +40,7 @@
     -->
     <integer name="config_vibration_supported_intensity_levels">3</integer>
 
- <!-- Whether to show the Preference for Adaptive connectivity -->
+    <!-- Whether to show the Preference for Adaptive connectivity -->
     <bool name="config_show_adaptive_connectivity">true</bool>
 
     <!-- Max network scan search time in seconds -->
@@ -49,7 +49,7 @@
     <!-- Show battery cycle count -->
     <bool name="config_show_battery_cycle_count" translatable="false">true</bool>
 
-     <!-- Battery Health -->
+    <!-- Battery Health -->
     <string name="config_batteryCalculatedCapacity">/sys/class/power_supply/battery/charge_full</string>
     <string name="config_batteryDesignCapacity">/sys/class/power_supply/battery/charge_full_design</string>
     <string name="config_batteryChargeCycles">/sys/class/power_supply/battery/cycle_count</string>

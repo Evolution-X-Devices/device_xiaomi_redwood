@@ -18,9 +18,11 @@
     package="com.android.carrierconfig.redwood"
     android:versionCode="1"
     android:versionName="1.0">
+
     <application android:hasCode="false" />
+
     <overlay
-      android:targetPackage="com.android.carrierconfig"
-      android:isStatic="true"
-      android:priority="0"/>
+        android:isStatic="true"
+        android:priority="0"
+        android:targetPackage="com.android.carrierconfig" />
 </manifest>
